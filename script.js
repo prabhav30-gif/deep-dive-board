@@ -114,3 +114,11 @@ topicForm.addEventListener("submit", (event) => {
 
 // Initial render on page load
 renderTopics();
+// Quick diagnostic status line on the page
+const statusEl = document.createElement("p");
+statusEl.style.fontSize = "0.85rem";
+statusEl.style.color = "#475569";
+statusEl.style.marginTop = "1rem";
+statusEl.textContent = `Saved topics in this browser: ${topics.length} (key: ${STORAGE_KEY})`;
+document.getElementById("board-section").appendChild(statusEl);
+
