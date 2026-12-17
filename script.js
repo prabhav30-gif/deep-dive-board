@@ -1,62 +1,116 @@
-// 1. Grab references to key HTML elements using their IDs
+const STORAGE_KEY = "deepdive_board_topics_v1";
+
 const topicForm = document.getElementById("topic-form");
 const topicTitleInput = document.getElementById("topic-title");
 const topicCategorySelect = document.getElementById("topic-category");
 const topicsContainer = document.getElementById("topics-container");
 
-// Helper function to create a new research card element
-function createTopicCard(title, category, questionText = "", notesText = "") {
+// Starter topic shown only on the very first visit (before anything is saved)
+const defaultTopics = [
+  {
+    id: "sample-pillar-3a",
+    title: "Swiss Pillar 3a Rules & Catch-Up Options",
+    category: "Work / Reward",
+    question: "How do contribution limits and retroactive/catch-up rules affect long-term wealth & reward planning?",
+    notes: ""
+  }
+];
+
+let topics = loadTopics();
+
+function loadTopics() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (!saved) {
+    return [...defaultTopics];
+  }
+  try {
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed : [...defaultTopics];
+  } catch (err) {
+    console.warn("Could not parse saved topics, using defaults.", err);
+    return [...defaultTopics];
+  }
+}
+
+function saveTopics() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(topics));
+}
+
+function createTopicCard(topic) {
   const card = document.createElement("article");
   card.className = "topic-card";
 
-  // Safe text creation so user input never breaks HTML structure
   const heading = document.createElement("h3");
-  heading.textContent = title;
+  heading.textContent = topic.title;
 
   const categoryPara = document.createElement("p");
   const categoryStrong = document.createElement("strong");
   categoryStrong.textContent = "Category: ";
-  categoryPara.append(categoryStrong, category);
+  categoryPara.append(categoryStrong, topic.category);
 
   const questionPara = document.createElement("p");
   const questionStrong = document.createElement("strong");
   questionStrong.textContent = "Key Question: ";
   const questionSpan = document.createElement("span");
-  questionSpan.textContent =
-    questionText || `What are the core facts, trade-offs, and open questions around "${title}"?`;
+  questionSpan.textContent = topic.question;
   questionPara.append(questionStrong, questionSpan);
 
   const textarea = document.createElement("textarea");
   textarea.placeholder = "Paste notes, links, or takeaways here...";
-  textarea.value = notesText;
+  textarea.value = topic.notes || "";
+
+  // Save notes automatically whenever you type into the textarea
+  textarea.addEventListener("input", () => {
+    topic.notes = textarea.value;
+    saveTopics();
+  });
 
   const removeBtn = document.createElement("button");
   removeBtn.type = "button";
   removeBtn.textContent = "Remove";
   removeBtn.className = "remove-btn";
   removeBtn.addEventListener("click", () => {
-    card.remove();
+    topics = topics.filter((item) => item.id !== topic.id);
+    saveTopics();
+    renderTopics();
   });
 
   card.append(heading, categoryPara, questionPara, textarea, removeBtn);
   return card;
 }
 
-// 2. Listen for when the user submits the "Add Topic" form
+function renderTopics() {
+  // Clear current cards before re-drawing from the `topics` array
+  topicsContainer.innerHTML = "";
+  topics.forEach((topic) => {
+    const card = createTopicCard(topic);
+    topicsContainer.appendChild(card);
+  });
+}
+
 topicForm.addEventListener("submit", (event) => {
-  // Stop the browser from reloading the page on form submit
   event.preventDefault();
 
   const title = topicTitleInput.value.trim();
   const category = topicCategorySelect.value;
-
   if (!title) return;
 
-  const newCard = createTopicCard(title, category);
-  // Prepend puts the newest research topic first on the board
-  topicsContainer.prepend(newCard);
+  const newTopic = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    title,
+    category,
+    question: `What are the core facts, trade-offs, and open questions around "${title}"?`,
+    notes: ""
+  };
 
-  // Clear the text input and put the cursor back inside for fast entry
+  // Put the newest topic at the front of the list and save
+  topics.unshift(newTopic);
+  saveTopics();
+  renderTopics();
+
   topicTitleInput.value = "";
   topicTitleInput.focus();
 });
+
+// Initial render on page load
+renderTopics();
