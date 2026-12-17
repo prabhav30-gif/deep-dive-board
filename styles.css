@@ -123,3 +123,14 @@ button:hover {
   font-family: inherit;
   resize: vertical;
 }
+.remove-btn {
+  margin-top: 0.6rem;
+  background-color: #e2e8f0;
+  color: #1e293b;
+  font-size: 0.8rem;
+  padding: 0.35rem 0.65rem;
+}
+
+.remove-btn:hover {
+  background-color: #cbd5e1;
+}
