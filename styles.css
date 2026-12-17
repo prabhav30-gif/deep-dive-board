@@ -134,3 +134,12 @@ button:hover {
 .remove-btn:hover {
   background-color: #cbd5e1;
 }
+.filter-btn.active {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.filter-btn.active:hover {
+  background-color: #1d4ed8;
+}
+
