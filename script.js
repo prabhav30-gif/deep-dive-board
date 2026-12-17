@@ -18,6 +18,9 @@ const defaultTopics = [
 
 let topics = loadTopics();
 
+let selectedCategory = "All";
+const filterButtons = document.querySelectorAll(".filter-btn");
+
 function loadTopics() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (!saved) {
@@ -80,9 +83,21 @@ function createTopicCard(topic) {
 }
 
 function renderTopics() {
-  // Clear current cards before re-drawing from the `topics` array
   topicsContainer.innerHTML = "";
-  topics.forEach((topic) => {
+
+  const visibleTopics =
+    selectedCategory === "All"
+      ? topics
+      : topics.filter((topic) => topic.category === selectedCategory);
+
+  if (visibleTopics.length === 0) {
+    const emptyMsg = document.createElement("p");
+    emptyMsg.textContent = `No research topics in "${selectedCategory}" yet.`;
+    topicsContainer.appendChild(emptyMsg);
+    return;
+  }
+
+  visibleTopics.forEach((topic) => {
     const card = createTopicCard(topic);
     topicsContainer.appendChild(card);
   });
@@ -112,6 +127,16 @@ topicForm.addEventListener("submit", (event) => {
   topicTitleInput.focus();
 });
 
+filterButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    selectedCategory = btn.dataset.category;
+
+    filterButtons.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    renderTopics();
+  });
+});
 // Initial render on page load
 renderTopics();
 
