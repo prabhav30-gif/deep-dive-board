@@ -6,7 +6,57 @@
   <title>DeepDive Board</title>
 </head>
 <body>
-  <h1>DeepDive Board</h1>
-  <p>My personal research helper — Day 1 live on GitHub Pages!</p>
+
+  <!-- 1. Top Header -->
+  <header>
+    <h1>DeepDive Board</h1>
+    <p>Organize research topics, sub-questions, and insights in one place.</p>
+  </header>
+
+  <main>
+    <!-- 2. Input Form to Add a New Research Topic -->
+    <section id="new-topic-section">
+      <h2>Start a New Research Topic</h2>
+      <form id="topic-form">
+        <label for="topic-title">Topic:</label>
+        <input type="text" id="topic-title" placeholder="e.g., Swiss Pillar 3a changes" required />
+
+        <label for="topic-category">Category:</label>
+        <select id="topic-category">
+          <option value="Work / Reward">Work / Reward</option>
+          <option value="Hobby">Hobby</option>
+          <option value="Reading">Reading</option>
+          <option value="General">General</option>
+        </select>
+
+        <button type="submit">Add Topic</button>
+      </form>
+    </section>
+
+    <!-- 3. Filter Area (we'll wire this up on Day 6) -->
+    <section id="filter-section">
+      <h3>Filter by Category</h3>
+      <button type="button">All</button>
+      <button type="button">Work / Reward</button>
+      <button type="button">Hobby</button>
+      <button type="button">Reading</button>
+      <button type="button">General</button>
+    </section>
+
+    <!-- 4. Where Our Research Cards Will Live -->
+    <section id="board-section">
+      <h2>Active Research Topics</h2>
+      <div id="topics-container">
+        <!-- Sample placeholder card so we can see the structure -->
+        <article class="topic-card">
+          <h3>Sample: Swiss Pillar 3a 2026 Changes</h3>
+          <p><strong>Category:</strong> Work / Reward</p>
+          <p><strong>Key Question:</strong> How do the catch-up contribution rules affect total reward packages?</p>
+          <textarea placeholder="Paste notes, links, or takeaways here..."></textarea>
+        </article>
+      </div>
+    </section>
+  </main>
+
 </body>
 </html>
